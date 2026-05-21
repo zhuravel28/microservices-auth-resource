@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  auth-service:
+    build: ./services/auth-service
+    container_name: auth-service
+    ports:
+      - "3001:3001"
+
+  resource-service:
+    build: ./services/resource-service
+    container_name: resource-service
+    ports:
+      - "3002:3002"
+    depends_on:
+      - auth-service
+
+  gateway:
+    image: nginx:alpine
+    container_name: api-gateway
+    ports:
+      - "8080:80"
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - auth-service
+      - resource-service
